@@ -22,8 +22,13 @@ checks that the checklist covers exactly the requirements the generator asked fo
 booleans, and compares the name the model read against `expected_text`. It does not make or fix
 images, judge whether a creature looks good, or pick the best of several.
 
-### Web app (Lane)
-_To be written by Lane._
+### Web app (built by Lane; answers by Ethan)
+_Lane wrote the web app. These four answers are Ethan's, tidied by Claude Code._
+
+The web app is where you write a description, give the creature a name and click Generate. The page
+sends that to the Flask server, and the server calls the generator to make the image. Then the page
+shows the image, and the critic reviews it to make sure it meets the requirements. It doesn't save
+images or fix bad ones.
 
 ## Why this choice?
 What alternatives existed, including language and model, and what trade-offs were weighed.
@@ -43,8 +48,11 @@ one model misreading looks the same as a real failure. MiniMax M3 is the default
 my five images; MiMo v2.6 flash cost $0.0018. Python, because Ethan's generator and Lane's server
 are Python.
 
-### Web app (Lane)
-_To be written by Lane._
+### Web app (built by Lane; answers by Ethan)
+We used Flask because the generator and critic are already in Python, so the server can just import
+them rather than send them to a separate program or copy them. The API key stays on the server so no
+one can copy it. The page doesn't have a model picker, so someone can't switch to a more expensive
+model.
 
 ## What breaks?
 Fragile points, assumptions, blast radius.
@@ -63,8 +71,10 @@ has the same weakness: code checks that every requirement got an answer, and it 
 if "met: true" is true. A pass only means the model said yes to everything and the name it read
 matched, so someone still has to look at the failures.
 
-### Web app (Lane)
-_To be written by Lane._
+### Web app (built by Lane; answers by Ethan)
+Images don't save, so refreshing the page loses everything. There are no retries, so if a call fails
+you have to click Generate again. It also all depends on how accurate the critic is: if the critic
+misreads an image, the page shows the wrong result.
 
 ## What did I learn?
 Concretely. Include places where the agent was confidently wrong and you caught it.
@@ -84,5 +94,8 @@ to read `finish_reason`: before the fix, a reply cut off at "length" could still
 counts as a failed critique. And the model I picked as the default was the one that misread
 ZAPPLUME, which I wouldn't have known without running a second one.
 
-### Web app (Lane)
-_To be written by Lane._
+### Web app (built by Lane; answers by Ethan)
+The image generator misspelled a name: Lane's REEFKIT banner came out as "REFKIT". The critic's
+checklist still approved the name. The mistake was only caught because our code separately compares
+the name the critic read with the name we asked for, letter by letter. I learned not to trust an AI's
+"yes" on its own, and to have code check whatever it can.
